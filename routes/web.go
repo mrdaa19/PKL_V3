@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"app/handlers/admin"
 	authHandler "app/handlers/auth"
 	"app/handlers/dashboard"
 )
@@ -21,6 +22,12 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Group(func(protected *routing.Router) {
 		protected.Middleware(auth.Authenticate{})
 		protected.Get("/dashboard", dashboard.Index).Name("dashboard")
+
+		// Route Master Data & Kontrol Linimasa (Admin / Guru)
+		protected.Post("/admin/instansi", admin.CreateInstansi).Name("admin.instansi.store")
+		protected.Post("/admin/users", admin.CreateUser).Name("admin.users.store")
+		protected.Post("/admin/pengajuan/{pengajuan}/fase", admin.UpdateFase).Name("admin.pengajuan.fase")
+
 		RegisterPKL(protected)
 	})
 

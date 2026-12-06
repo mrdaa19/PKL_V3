@@ -165,7 +165,19 @@ export default function AbsensiIndex({ auth, aktif, instansi, riwayat = [], tang
                                 <div key={item.id} className="flex items-center justify-between py-3 text-sm">
                                     <div>
                                         <div className="font-semibold">{item.tanggal}</div>
-                                        <div className="text-xs text-slate-500">{item.keterangan || 'Tanpa keterangan'}</div>
+                                        <div className="text-xs text-slate-500">
+                                            {item.keterangan || 'Tanpa keterangan'} • ({item.latitude}, {item.longitude})
+                                        </div>
+                                        {item.foto_swafoto_path && (
+                                            <a
+                                                href={`/absensi/${item.id}/swafoto`}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="mt-1 inline-block text-xs font-semibold text-indigo-600 underline"
+                                            >
+                                                Lihat Bukti Swafoto
+                                            </a>
+                                        )}
                                     </div>
                                     <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold uppercase text-indigo-700">
                                         {item.status}

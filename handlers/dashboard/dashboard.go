@@ -22,14 +22,23 @@ func Index(r *web.Request) *web.Response {
 
 	switch user.Role {
 	case "siswa":
-		anggota, err := model.Query[models.AnggotaPKL]().
+		anggotaList, _ := model.Query[models.AnggotaPKL]().
 			WhereEq("siswa_user_id", user.ID).
-			WhereEq("status", "diterima").
 			With("pengajuan.instansi", "pengajuan.guru_pembimbing", "laporan").
-			First(r)
-		if err == nil {
-			props["anggota"] = anggota
+			Latest("id").
+			Get(r)
+		props["anggota_list"] = anggotaList
+		if len(anggotaList) > 0 {
+			akt := anggotaList[0]
+			props["anggota"] = akt
+
+			catatanList, _ := model.Query[models.CatatanPembimbingDudi]().
+				WhereEq("anggota_pkl_id", akt.ID).
+				Latest("id").
+				Get(r)
+			props["catatan_dudi"] = catatanList
 		}
+
 		instansiList, _ := model.Query[models.InstansiDudi]().Get(r)
 		props["instansi_list"] = instansiList
 
@@ -58,18 +67,54 @@ func Index(r *web.Request) *web.Response {
 					Latest("tanggal").
 					Get(r)
 				props["jurnal_menunggu"] = jurnalMenunggu
+
+				absensiList, _ := model.Query[models.AbsensiPKL]().
+					WhereIn("anggota_pkl_id", anggotaIDs).
+					Latest("tanggal").
+					Limit(30).
+					Get(r)
+				props["absensi_list"] = absensiList
+
+				catatanList, _ := model.Query[models.CatatanPembimbingDudi]().
+					WhereIn("anggota_pkl_id", anggotaIDs).
+					Latest("id").
+					Get(r)
+				props["catatan_dudi"] = catatanList
 			}
 		}
 
 	case "guru", "admin":
 		pengajuanList, _ := model.Query[models.PengajuanPKL]().
 			With("instansi", "guru_pembimbing", "anggota.siswa", "anggota.laporan").
-			Latest("created_at").
+			Latest("id").
 			Get(r)
 		props["pengajuan_list"] = pengajuanList
 
 		instansiList, _ := model.Query[models.InstansiDudi]().Get(r)
 		props["instansi_list"] = instansiList
+
+		absensiList, _ := model.Query[models.AbsensiPKL]().
+			Latest("tanggal").
+			Limit(30).
+			Get(r)
+		props["absensi_list"] = absensiList
+
+		jurnalList, _ := model.Query[models.JurnalPKL]().
+			Latest("tanggal").
+			Limit(30).
+			Get(r)
+		props["jurnal_list"] = jurnalList
+
+		catatanList, _ := model.Query[models.CatatanPembimbingDudi]().
+			Latest("id").
+			Limit(30).
+			Get(r)
+		props["catatan_dudi"] = catatanList
+
+		if user.Role == "admin" {
+			usersList, _ := model.Query[models.User]().Latest("id").Get(r)
+			props["users_list"] = usersList
+		}
 	}
 
 	return inertia.Render("Dashboard", props)
