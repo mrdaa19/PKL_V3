@@ -1,0 +1,27 @@
+# Binaries & build artifacts
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+tmp/
+dist/
+main
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Storage uploads (keep directory structure only)
+storage/app/private/swafoto/*
+!storage/app/private/swafoto/.gitkeep
+storage/logs/*.log
+
+# IDE & OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

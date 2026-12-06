@@ -1,0 +1,106 @@
+{{ define "jurnal/index.tmpl" }}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jurnal Harian</title>
+  <style>
+    :root { --bg: #f6f7f9; --card: #ffffff; --text: #111827; --muted: #6b7280; --accent: #0f766e; --danger: #b91c1c; --border: #e5e7eb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    .container { max-width: 820px; margin: 24px auto; padding: 0 16px; }
+    nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    nav a { color: var(--accent); text-decoration: none; font-weight: 600; margin-left: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; }
+    input, textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 14px; font: inherit; }
+    button { background: var(--accent); color: #fff; border: 0; padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .hint { font-size: 0.875rem; color: var(--muted); }
+    .status-msg { margin-top: 10px; font-size: 0.9rem; font-weight: 500; }
+    .status-msg.error { color: var(--danger); }
+    .status-msg.success { color: var(--accent); }
+    .entry { padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .entry:last-child { border-bottom: 0; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <nav>
+      <strong>Halo, {{ .user.Name }}</strong>
+      <div>
+        <a href="/absensi">Absensi</a>
+        <a href="/jurnal">Jurnal</a>
+      </div>
+    </nav>
+
+    <section class="card">
+      <h1>Catat Jurnal Harian ({{ .today }})</h1>
+      <form id="jurnalForm">
+        <label for="judul">Judul Kegiatan</label>
+        <input id="judul" name="judul" type="text" minlength="3" maxlength="150" required />
+
+        <label for="kegiatan">Detail Kegiatan</label>
+        <textarea id="kegiatan" name="kegiatan" rows="4" minlength="5" required></textarea>
+
+        <button id="submitBtn" type="submit">Simpan Jurnal</button>
+        <div id="statusMsg" class="status-msg" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Daftar Jurnal</h2>
+      {{ if .jurnal }}
+        {{ range .jurnal }}
+        <article class="entry">
+          <strong>{{ .Judul }}</strong>
+          <div class="hint">{{ .Tanggal }} &middot; {{ .Status }}</div>
+          <p>{{ .Kegiatan }}</p>
+        </article>
+        {{ end }}
+      {{ else }}
+        <p class="hint">Belum ada jurnal yang dicatat.</p>
+      {{ end }}
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("jurnalForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusMsg = document.getElementById("statusMsg");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      statusMsg.textContent = "Menyimpan jurnal...";
+      statusMsg.className = "status-msg";
+
+      try {
+        const res = await fetch("/jurnal", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Accept": "application/json"
+          },
+          body: new URLSearchParams(new FormData(form))
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          statusMsg.textContent = data.message || "Gagal menyimpan jurnal.";
+          statusMsg.className = "status-msg error";
+        } else {
+          statusMsg.textContent = data.message || "Jurnal tersimpan.";
+          statusMsg.className = "status-msg success";
+          setTimeout(() => window.location.reload(), 700);
+        }
+      } catch {
+        statusMsg.textContent = "Koneksi gagal. Silakan coba lagi.";
+        statusMsg.className = "status-msg error";
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
+{{ end }}
