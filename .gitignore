@@ -1,27 +1,21 @@
-# Binaries & build artifacts
-*.exe
-*.exe~
-*.dll
-*.so
-*.dylib
-*.test
-*.out
-tmp/
-dist/
-main
-
-# Environment & secrets
-.env
-.env.local
-.env.*.local
-
-# Storage uploads (keep directory structure only)
-storage/app/private/swafoto/*
-!storage/app/private/swafoto/.gitkeep
-storage/logs/*.log
-
-# IDE & OS
-.idea/
-.vscode/
+*.log
 .DS_Store
+.env
+.env.backup
+.env.production
+/.codex
+/.cursor/
+/.idea
+/.nova
+/.vite
+/.vscode
+/.zed
+/app
+/app.exe
+/bootstrap/ssr
+/node_modules
+/public/build
+/public/hot
+/storage/framework/air
+/storage/framework/air-queue
 Thumbs.db

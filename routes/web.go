@@ -1,25 +1,30 @@
 package routes
 
 import (
-	"github.com/goravel/framework/contracts/route"
-	"github.com/goravel/framework/facades"
+	"net/http"
 
-	"goravel/app/http/controllers"
-	"goravel/app/http/middleware"
+	"go.laravel.com/auth"
+	"go.laravel.com/config"
+	"go.laravel.com/routing"
+	"go.laravel.com/web"
+
+	authHandler "app/handlers/auth"
+	"app/handlers/dashboard"
 )
 
-func Web() {
-	absensiController := controllers.NewAbsensiController()
-	jurnalController := controllers.NewJurnalController()
+func Web(route *routing.Router, cfg *config.Config) {
+	route.Get("/", dashboard.RedirectHome)
+	route.Get("/login", authHandler.ShowLogin).Name("login")
+	route.Post("/login", authHandler.Login).Name("login.post")
+	route.Post("/logout", authHandler.Logout).Name("logout")
 
-	facades.Route().Middleware(middleware.Auth()).Group(func(router route.Router) {
-		// Halaman & upload absensi swafoto
-		router.Get("/absensi", absensiController.Index)
-		router.Post("/absensi/swafoto", absensiController.UploadSwafoto)
-		router.Get("/absensi/{id}/swafoto", absensiController.ShowSwafoto)
+	route.Group(func(protected *routing.Router) {
+		protected.Middleware(auth.Authenticate{})
+		protected.Get("/dashboard", dashboard.Index).Name("dashboard")
+		RegisterPKL(protected)
+	})
 
-		// Halaman & simpan jurnal harian
-		router.Get("/jurnal", jurnalController.Index)
-		router.Post("/jurnal", jurnalController.Store)
+	route.Fallback(func(*web.Request) *web.Response {
+		return web.Abort(http.StatusNotFound)
 	})
 }

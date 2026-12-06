@@ -1,41 +1,34 @@
-# Modul Absensi Swafoto & Jurnal (Goravel / Go)
+<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
-Modul siap pakai untuk proyek **Goravel** (framework Go bergaya Laravel) yang menyediakan upload swafoto absensi aman, penyimpanan storage privat, serta halaman `GET /absensi` dan `GET /jurnal`.
+## About Laravel
 
-## Fitur Keamanan
-- **Validasi MIME berbasis Magic Bytes**: Menggunakan `net/http.DetectContentType` (hanya mengizinkan `image/jpeg` dan `image/png`) dan mengabaikan header `Content-Type` atau ekstensi dari klien.
-- **Validasi Dimensi Gambar**: Memeriksa struktur gambar lewat `image.DecodeConfig` (maksimal `4096x4096`) untuk mencegah file korup, *polyglot*, dan *decompression bomb*.
-- **Batas Ukuran Berlapis**: `http.MaxBytesReader` di level request dan `io.LimitReader(2 MB + 1)` di service.
-- **Anti Path Traversal & Storage Privat**: Nama file acak 16-byte hex disimpan pada disk `local` (`storage/app/private/swafoto/YYYY/MM/`), di luar direktori `public/`.
-- **Otorisasi & Anti-IDOR**: Endpoint `GET /absensi`, `GET /jurnal`, dan `GET /absensi/{id}/swafoto` memeriksa kepemilikan data pengguna.
+Laravel for Go is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
 
-## Endpoint
-| Method | Path | Deskripsi |
-| :--- | :--- | :--- |
-| `GET` | `/absensi` | Menampilkan halaman absensi & riwayat 30 hari terakhir |
-| `POST` | `/absensi/swafoto` | Mengunggah swafoto absensi (`multipart/form-data`, field `swafoto`) |
-| `GET` | `/absensi/{id}/swafoto` | Menyajikan file swafoto privat (khusus pemilik atau admin) |
-| `GET` | `/jurnal` | Menampilkan halaman jurnal harian |
-| `POST` | `/jurnal` | Menyimpan entri jurnal harian baru |
+- [Simple, fast routing engine](https://laravel.com/go/docs/routing).
+- Expressive [request validation](https://laravel.com/go/docs/validation).
+- Multiple back-ends for [session](https://laravel.com/go/docs/session) and [cache](https://laravel.com/go/docs/cache) storage.
+- Expressive, intuitive [database ORM](https://laravel.com/go/docs/models).
+- Database agnostic [schema migrations](https://laravel.com/go/docs/migrations).
+- [Robust background job processing](https://laravel.com/go/docs/queues).
+- [Concurrent task management](https://laravel.com/go/docs/tasks).
+- [Durable, fault-tolerant workflows](https://laravel.com/go/docs/workflows).
+- [Real-time event broadcasting](https://laravel.com/go/docs/broadcasting).
+- Modern full-stack frontend integration with [Inertia](https://laravel.com/go/docs/inertia).
 
-## Cara Integrasi & Upload ke GitHub
+Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
-1. Ekstrak seluruh isi arsip ke root proyek Goravel Anda (atau buat repository baru).
-2. Salin `.env.example` menjadi `.env` lalu isi konfigurasi database dan `APP_KEY` / `JWT_SECRET`.
-3. Daftarkan migrasi di `database/kernel.go` lalu jalankan:
-   ```bash
-   go run . artisan migrate
-   ```
-4. Jalankan unit test keamanan service swafoto:
-   ```bash
-   go test -v ./app/services/...
-   ```
-5. Push ke GitHub:
-   ```bash
-   git init
-   git add .
-   git commit -m "feat: add secure swafoto attendance upload and journal module"
-   git branch -M main
-   git remote add origin https://github.com/<username>/<repo>.git
-   git push -u origin main
-   ```
+## Learning Laravel
+
+Laravel for Go has extensive and thorough [documentation](https://laravel.com/go/docs), making it a breeze to get started with the framework. If you're new to Laravel for Go, start with the [installation guide](https://laravel.com/go/docs/installation).
+
+## Code of Conduct
+
+In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+
+## Security Vulnerabilities
+
+If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+
+## License
+
+Laravel for Go is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
